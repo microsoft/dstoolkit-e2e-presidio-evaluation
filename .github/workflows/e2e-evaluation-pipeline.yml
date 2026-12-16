@@ -22,12 +22,13 @@ jobs:
           echo "config-file=$config_env" >> $GITHUB_OUTPUT;
   get-config:
     needs: set-env-branch
-    uses: Azure/mlops-templates/.github/workflows/read-yaml.yml@main
+    # This pre-OIDC revision preserves the existing creds interface.
+    uses: Azure/mlops-templates/.github/workflows/read-yaml.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       file_name: ${{ needs.set-env-branch.outputs.config-file}}
   register-environment:
     needs: [get-config]
-    uses: Azure/mlops-templates/.github/workflows/register-environment.yml@main
+    uses: Azure/mlops-templates/.github/workflows/register-environment.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       resource_group: ${{ needs.get-config.outputs.resource_group }}
       workspace_name: ${{ needs.get-config.outputs.aml_workspace }}
@@ -37,7 +38,7 @@ jobs:
       creds: ${{secrets.AZURE_CREDENTIALS}}
   create-compute:
     needs: [get-config]
-    uses: Azure/mlops-templates/.github/workflows/create-compute.yml@main
+    uses: Azure/mlops-templates/.github/workflows/create-compute.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       cluster_name: cpu-cluster
       size: Standard_DS3_v2
@@ -50,7 +51,7 @@ jobs:
       creds: ${{secrets.AZURE_CREDENTIALS}}
   register-raw-dataset:
     needs: [get-config]
-    uses: Azure/mlops-templates/.github/workflows/register-dataset.yml@main
+    uses: Azure/mlops-templates/.github/workflows/register-dataset.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       resource_group: ${{ needs.get-config.outputs.resource_group }}
       workspace_name: ${{ needs.get-config.outputs.aml_workspace }}
@@ -60,7 +61,7 @@ jobs:
       creds: ${{secrets.AZURE_CREDENTIALS}}
   run-data-augmented-pipeline:
     needs: [get-config, register-raw-dataset]
-    uses: Azure/mlops-templates/.github/workflows/run-pipeline.yml@main
+    uses: Azure/mlops-templates/.github/workflows/run-pipeline.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       resource_group: ${{ needs.get-config.outputs.resource_group }}
       workspace_name: ${{ needs.get-config.outputs.aml_workspace }}
@@ -70,7 +71,7 @@ jobs:
       creds: ${{secrets.AZURE_CREDENTIALS}}
   run-evaluation-raw-data-pipeline:
     needs: [get-config, register-raw-dataset]
-    uses: Azure/mlops-templates/.github/workflows/run-pipeline.yml@main
+    uses: Azure/mlops-templates/.github/workflows/run-pipeline.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       resource_group: ${{ needs.get-config.outputs.resource_group }}
       workspace_name: ${{ needs.get-config.outputs.aml_workspace }}
@@ -80,7 +81,7 @@ jobs:
       creds: ${{secrets.AZURE_CREDENTIALS}}
   run-evaluation-augmented-data-pipeline:
     needs: [get-config, run-data-augmented-pipeline]
-    uses: Azure/mlops-templates/.github/workflows/run-pipeline.yml@main
+    uses: Azure/mlops-templates/.github/workflows/run-pipeline.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       resource_group: ${{ needs.get-config.outputs.resource_group }}
       workspace_name: ${{ needs.get-config.outputs.aml_workspace }}
