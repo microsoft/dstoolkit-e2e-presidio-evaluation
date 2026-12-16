@@ -25,12 +25,12 @@ jobs:
           echo "config-file=$config_env" >> $GITHUB_OUTPUT;
   get-config:
     needs: set-env-branch
-    uses: Azure/mlops-templates/.github/workflows/read-yaml.yml@main
+    uses: Azure/mlops-templates/.github/workflows/read-yaml.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       file_name: ${{ needs.set-env-branch.outputs.config-file}}
   test-terraform-state-deployment:
     needs: [get-config, set-env-branch]
-    uses: Azure/mlops-templates/.github/workflows/tf-gha-install-terraform.yml@main
+    uses: Azure/mlops-templates/.github/workflows/tf-gha-install-terraform.yml@cb2ccaf52ca5efba6a0f9070db82096881a6d196
     with:
       TFAction: "apply"
       dply_environment: ${{ needs.set-env-branch.outputs.config-file }}
